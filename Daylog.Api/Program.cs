@@ -1,15 +1,18 @@
+using System.Text.Encodings.Web;
+using Daylog.Core;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddSingleton<ILogStore>(_ => new JsonLogStore(ResolveFile(builder.Configuration)));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -17,9 +20,15 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();
+
+static string ResolveFile(IConfiguration configuration)
+{
+    var configured = configuration["Daylog:File"];
+    if (!string.IsNullOrWhiteSpace(configured))
+        return Path.GetFullPath(configured);
+
+    return LogPaths.Resolve();
+}

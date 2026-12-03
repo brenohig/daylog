@@ -1,6 +1,42 @@
 @Daylog.Api_HostAddress = http://localhost:5006
 
-GET {{Daylog.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### histórico em texto
+GET {{Daylog.Api_HostAddress}}/api/log
+Accept: text/plain
+
+### hoje
+GET {{Daylog.Api_HostAddress}}/api/log?today=true
+Accept: text/plain
+
+### registrar tarefa feita
+POST {{Daylog.Api_HostAddress}}/api/entries
+Content-Type: application/json
+
+{
+  "message": "corrigi o filtro de datas"
+}
+
+### registrar demanda
+POST {{Daylog.Api_HostAddress}}/api/entries
+Content-Type: application/json
+
+{
+  "kind": "demanda",
+  "message": "revisar o contrato"
+}
+
+### fechar demanda
+POST {{Daylog.Api_HostAddress}}/api/entries/1/done
+Content-Type: application/json
+
+{
+  "note": "enviei a versão final"
+}
+
+### listar
+GET {{Daylog.Api_HostAddress}}/api/entries
+
+### demandas abertas
+GET {{Daylog.Api_HostAddress}}/api/entries?open=true
 
 ###

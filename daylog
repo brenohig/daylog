@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT="$ROOT/Daylog.Cli/Daylog.Cli.csproj"
+DLL="$ROOT/Daylog.Cli/bin/Debug/net8.0/Daylog.Cli.dll"
+CORE="$ROOT/Daylog.Core/bin/Debug/net8.0/Daylog.Core.dll"
+
+needs_build=0
+if [[ ! -f "$DLL" || ! -f "$CORE" ]]; then
+  needs_build=1
+elif find "$ROOT/Daylog.Cli" "$ROOT/Daylog.Core" \( -name '*.cs' -o -name '*.csproj' \) -newer "$CORE" | grep -q .; then
+  needs_build=1
+fi
+
+if [[ "$needs_build" -eq 1 ]]; then
+  dotnet build "$PROJECT" --verbosity quiet --nologo >/dev/null || exit $?
+fi
+
+exec dotnet "$DLL" "$@"
